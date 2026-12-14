@@ -55,5 +55,31 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js?v=724c3151" async></script>
+  <!-- 新しい版が公開されたら、開いたままのタブにも知らせる（押すと再読み込み） -->
+  <script>
+  (function () {
+    var base = null;
+    function check() {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (v) {
+          var b = String(v.build_number);
+          if (base === null) { base = b; return; }
+          if (b !== base && !document.getElementById('tomarun-update')) {
+            var d = document.createElement('div');
+            d.id = 'tomarun-update';
+            d.textContent = '新しい版（ビルド' + b + '）があります。ここを押して更新してください';
+            d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;background:#1d4ed8;color:#fff;padding:14px 22px;border-radius:12px;font:700 16px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer';
+            d.onclick = function () { location.reload(); };
+            document.body.appendChild(d);
+          }
+        })
+        .catch(function () {});
+    }
+    check();
+    setInterval(check, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  })();
+  </script>
 </body>
 </html>
